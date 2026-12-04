@@ -1,0 +1,92 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+\documentclass[UTF8,fontset=fandol,a4paper,11pt]{ctexart}
+
+% 配色选项：teal（青绿）、blue（墨蓝）、terracotta（赭棕）。
+\usepackage[teal]{researchdesign}
+
+% 修改这几行即可替换标题、PDF 属性、页眉和页脚。
+\renewcommand{\ReportTitle}{短期预测的样本外验证}
+\renewcommand{\ReportAuthor}{研究小组}
+\renewcommand{\ReportHeaderLeft}{研究方法 \enspace /\enspace 项目设计}
+\renewcommand{\ReportHeaderRight}{月度预测研究}
+\renewcommand{\ReportStage}{研究设计稿}
+\renewcommand{\ReportDate}{\today}
+
+\begin{document}
+
+% \pagehead 的三个参数依次为唯一书签名、页上分类和页面主标题。
+\pagehead{design}{研究设计 \enspace / \enspace 问题与数据}{\ReportTitle}
+在每个月末，能否用过去三个月的平均订单量，更准确地预测下个月的需求？本方案用“沿用上月数值”作基线，将两种规则放在相同的月份和信息条件下比较。
+
+\topic{研究问题与比较对象}
+\begin{grid}{@{}L{30mm}Y@{}}
+\toprule
+\key{比较项} & \key{事先约定的口径}\\\midrule
+预测目标 & 下一个自然月的已完成订单量，以笔为单位。每个月只有一次预测机会，固定在月末结算后。\\
+基线方法 & 直接用刚刚结束的月份的订单量预测下月，用作所有比较的参照。\\
+候选方法 & 取最近三个完整月份的算术平均。两种方法使用相同的统计口径和预测起点。\\
+\bottomrule
+\end{grid}
+
+\topic{观察单位与信息边界}
+先按唯一订单号去重，再按完成日期汇总至自然月。保留数据截取时点和原始月份，区分“当月确认没有订单”与“来源缺少记录”。只有前者记为零。
+\par 每个起点保留当时可见的历史快照。若后续发生退款或补记，可单独比较修订前后的结果，说明评价口径对结论的影响。
+
+\topic{从一条记录开始核验}
+在 \code{monthly_counts} 中，每行保留月份、完成量和数据截止日。手工核对一个月的原始订单数，再从该月向后推进一次预测。等到下月结算，填入实际值和误差。
+\strip{示例数据}{若最近三个月完成量依次为 90、100、110 笔，基线预测为 110 笔，三个月均值预测为 100 笔。这组数值用于检查计算口径。}
+\refs{资料说明可放在此处，写明数据来源、版本和取得日期。}
+
+\newpage
+\pagehead{method}{研究方法 \enspace / \enspace 模型与实验}{如何比较两种预测规则}
+以月末 $t$ 为预测起点，记 $y_t$ 为该月已结算的订单量。每种方法在看到 $y_{t+1}$ 之前先保存预测，待实际值到达以后统一计算误差。
+
+\topic{模型与评价指标}
+用上月值和三个月均值计算下一期预测，分别记为
+\[
+ \widehat y^{\,\mathrm{base}}_{t+1\mid t}=y_t,\qquad
+ \widehat y^{\,\mathrm{mean}}_{t+1\mid t}
+   =\frac{y_t+y_{t-1}+y_{t-2}}{3}.
+\]
+在两种方法都有预测和实际值的月份集合 $\mathcal T$ 上，计算平均绝对误差
+\[
+ \mathrm{MAE}=\frac{1}{|\mathcal T|}
+       \sum_{t\in\mathcal T}\left|y_{t+1}-\widehat y_{t+1\mid t}\right|.
+\]
+MAE 的单位仍是笔，可以解释为每个月的预测平均偏离实际值多少笔。
+
+\topic{滚动验证顺序}
+\begin{grid}{@{}L{29mm}Y@{}}
+\toprule
+\key{步骤} & \key{操作与记录}\\\midrule
+生成预测 & 固定数据截止月 $t$，分别记录两种方法对 $t+1$ 的预测及所用历史月份。\\
+比较误差 & 将两条预测与同一实际值配对，记录绝对误差及两者之差。缺失月份保留原因。\\
+复核结果 & 汇总平均误差，并检查误差最大的月份，看差异是否集中在旺季或数据修订期。\\
+\bottomrule
+\end{grid}
+\strip{可复算的检查}{接上页示例，若下月实际完成 105 笔，两种方法的绝对误差均为 5 笔，配对误差差值应为零。}
+
+\newpage
+\pagehead{validation}{项目交付 \enspace / \enspace 验证与复现}{如何核对结果并说明局限}
+正式报告同时保留预测起点、所用数据和实际结果。读者可以从汇总表选一个月份，返回源记录，重算两条预测及对应误差。
+
+\topic{交付物与复核方式}
+\begin{grid}{@{}L{30mm}Y@{}}
+\toprule
+\key{交付物} & \key{复核内容}\\\midrule
+月度数据表 & 检查月份是否唯一、时间顺序是否连续，并登记缺失与后续修订。\\
+逐月预测表 & 每个结果保留方法、起点、目标月、预测与实际值。用同一批可评分月份计算两种方法的 MAE。\\
+结果图与说明 & 用折线图展示实际量与两条预测，再用误差表说明数量级、适用月份和异常样本。\\
+\bottomrule
+\end{grid}
+
+\topic{边界用例}
+\key{历史不足三个完整月。} 保留基线预测，把三月均值标为历史不足，记录该月是否进入共同评价区间。
+\par \key{当月订单量为零。} 复查数据来源是否确认零订单，再计算以笔为单位的绝对误差。
+\par \key{未来数据发生变化。} 替换下月实际值并重跑，核验原起点的预测保持一致，评分按新实际值更新。
+
+\topic{解释范围}
+比较时列明观察月份数、可能的季节性及数据修订规则。若两个方法的差异集中在少数月份，报告这些月份的业务背景，并保留原始误差供复核。
+\strip{复现说明}{记录数据版本、起止月份和计算命令。将逐月误差表与汇总指标一同交付，便于核验分母和单位。}
+\end{document}

@@ -1,0 +1,56 @@
+% UTF-8. Use with ctexart, fontset=fandol, and XeLaTeX.
+\NeedsTeXFormat{LaTeX2e}[2020-10-01]
+\ProvidesPackage{researchdesign}[2026/12/05 Chinese research design layout]
+\RequirePackage[left=21mm,right=21mm,top=24mm,bottom=21mm,headheight=23pt,headsep=6.5mm,footskip=10mm]{geometry}
+\RequirePackage{amsmath,amssymb,array,tabularx,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{Ink}{HTML}{202A32}
+\definecolor{Muted}{HTML}{4B5C68}
+\definecolor{Rule}{HTML}{B9C6CB}
+
+\newcommand*{\rd@palette}[2]{\definecolor{Accent}{HTML}{#1}\definecolor{Wash}{HTML}{#2}}
+\DeclareOption{teal}{\rd@palette{176A66}{E8F4F0}}
+\DeclareOption{blue}{\rd@palette{2D5381}{EAF1F9}}
+\DeclareOption{terracotta}{\rd@palette{934927}{F9EFE8}}
+\ExecuteOptions{teal}
+\ProcessOptions\relax
+
+\providecommand{\ReportTitle}{研究方案}
+\providecommand{\ReportAuthor}{}
+\providecommand{\ReportHeaderLeft}{研究方案}
+\providecommand{\ReportHeaderRight}{}
+\providecommand{\ReportStage}{研究设计稿}
+\providecommand{\ReportDate}{\today}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=Accent,urlcolor=Accent,bookmarksopen=true}
+\AddToHook{begindocument/before}{\hypersetup{pdfauthor={\ReportAuthor},pdftitle={\ReportTitle}}}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{Muted}\ReportHeaderLeft}
+\fancyhead[R]{\small\sffamily\bfseries\color{Accent}\ReportHeaderRight}
+\fancyfoot[L]{\small\sffamily\color{Muted}\ReportStage \enspace · \enspace \ReportDate}
+\fancyfoot[R]{\small\sffamily\color{Muted}第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.8pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\pagehead}[3]{%
+  \pdfbookmark[1]{#3}{#1}\par
+  {\sffamily\bfseries\color{Accent}\fontsize{10}{14}\selectfont #2\par}%
+  \vspace{3pt}{\sffamily\bfseries\color{Ink}\fontsize{22}{30}\selectfont #3\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\addvspace{7pt}{\sffamily\bfseries\color{Accent}\fontsize{13}{18}\selectfont #1\par}\nobreak\vspace{-1pt}}
+\newcommand{\key}[1]{{\sffamily\bfseries #1}}
+\newcommand{\code}[1]{{\ttfamily\small\detokenize{#1}}}
+\newcommand{\strip}[2]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{7pt}%
+ \noindent\colorbox{Wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\fontsize{10.3}{15.3}\selectfont%
+ \textcolor{Accent}{\sffamily\bfseries #1}\quad #2}}\endgroup\par\addvspace{2pt}}
+\newenvironment{grid}[1]{\par\addvspace{2pt}\begingroup\small\tabularx{\linewidth}{#1}}{\endtabularx\endgroup\par}
+\newcommand{\refs}[1]{\par\addvspace{4pt}{\footnotesize\color{Muted}#1\par}}
+
+\AtBeginDocument{\color{Ink}\fontsize{10.6}{16.1}\selectfont
+ \setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+ \setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}}
+\raggedbottom
+\endinput
